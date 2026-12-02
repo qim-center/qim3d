@@ -31,31 +31,6 @@ def main():
     parser = argparse.ArgumentParser(description="qim3d command-line interface.")
     subparsers = parser.add_subparsers(title="Subcommands", dest="subcommand")
 
-    # GUIs
-    gui_parser = subparsers.add_parser("gui", help="Graphical User Interfaces.")
-
-    gui_parser.add_argument(
-        "--data-explorer", action="store_true", help="Run data explorer."
-    )
-    gui_parser.add_argument("--iso3d", action="store_true", help="Run iso3d.")
-    gui_parser.add_argument(
-        "--annotation-tool", action="store_true", help="Run annotation tool."
-    )
-    gui_parser.add_argument(
-        "--local-thickness", action="store_true", help="Run local thickness tool."
-    )
-    gui_parser.add_argument("--layers", action="store_true", help="Run Layers.")
-    gui_parser.add_argument("--host", default="0.0.0.0", help="Desired host.")
-    gui_parser.add_argument(
-        "--volume-generator", action="store_true", help="Run volume generator tool"
-    )
-    gui_parser.add_argument(
-        "--platform", action="store_true", help="Use QIM platform address"
-    )
-    gui_parser.add_argument(
-        "--no-browser", action="store_true", help="Do not launch browser."
-    )
-
     # Viz
     viz_parser = subparsers.add_parser("viz", help="Volumetric visualization.")
     viz_parser.add_argument("source", help="Path to the image file")
@@ -137,38 +112,7 @@ def main():
     )
     args = parser.parse_args()
 
-    if args.subcommand == "gui":
-        arghost = args.host
-        inbrowser = not args.no_browser  # Should automatically open in browser
-
-        interface = None
-        if args.data_explorer:
-            interface_class = qim3d.gui.data_explorer.Interface
-        elif args.iso3d:
-            interface_class = qim3d.gui.iso3d.Interface
-        elif args.annotation_tool:
-            interface_class = qim3d.gui.annotation_tool.Interface
-        elif args.local_thickness:
-            interface_class = qim3d.gui.local_thickness.Interface
-        elif args.layers:
-            interface_class = qim3d.gui.layers2d.Interface
-        elif args.volume_generator:
-            interface_class = qim3d.gui.volume_generator.Interface
-        else:
-            print(
-                "Please select a tool by choosing one of the following flags:\n\t--data-explorer\n\t--iso3d\n\t--annotation-tool\n\t--local-thickness\n\t--layers\n\t--volume-generator"
-            )
-            return
-        interface = (
-            interface_class()
-        )  # called here if we add another arguments to initialize
-
-        if args.platform:
-            interface.run_interface(host=arghost)
-        else:
-            interface.launch(inbrowser=inbrowser, force_light_mode=False)
-
-    elif args.subcommand == "viz":
+    if args.subcommand == "viz":
         method = args.method.lower()
 
         if method in [

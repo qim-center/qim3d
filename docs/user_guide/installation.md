@@ -80,19 +80,9 @@ You can install optional dependencies for specific features:
 | Feature | Optional dependency | Install command |
 |---------|-------------------|----------------|
 | Deep-learning / model training | `torch`, `torchvision`, `torchinfo`, `monai` | `pip install qim3d[deep-learning]` |
-| GUI / interactive tools | `gradio` | `pip install qim3d[gui]` |
-| All optional features | All of the above | `pip install qim3d[all]` |
 
 !!! note
-    If you try to run a script that requires an optional dependency and it is not installed, `qim3d` will show a ImportError with instructions on how to install the missing dependency.
-
-!!! tip "Installing Multiple Features"
-    You can install multiple optional dependency groups simultaneously by separating the names with a comma, without spaces, inside the brackets.  
-    For example, to install both the `gui` features and the `deep-learning` features, use the following command:
-
-    ```bash
-    pip install qim3d[gui,deep-learning]
-    ```
+    If you try to run a script that requires an optional dependency and it is not installed, `qim3d` will show an `ImportError` with instructions on how to install the missing dependency.
 
 !!! note "Installing qim3d And CIL In The Same Environment"
 

@@ -1,21 +1,7 @@
 import os
-import re
 from pathlib import Path
 
 import qim3d
-
-
-def test_get_local_ip():
-    def validate_ip(ip_str):
-        reg = r"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$"
-        if re.match(reg, ip_str):
-            return True
-        else:
-            return False
-
-    local_ip = qim3d.utils._misc.get_local_ip()
-
-    assert validate_ip(local_ip) == True
 
 
 def test_stringify_path1():

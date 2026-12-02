@@ -20,7 +20,6 @@ if _TYPE_CHECKING:
     from qim3d import features as features
     from qim3d import filters as filters
     from qim3d import generate as generate
-    from qim3d import gui as gui
     from qim3d import io as io
     from qim3d import mesh as mesh
     from qim3d import ml as ml
@@ -58,7 +57,6 @@ _submodules = [
     "features",
     "filters",
     "generate",
-    "gui",
     "io",
     "mesh",
     "ml",

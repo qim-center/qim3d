@@ -95,16 +95,8 @@ deep-learning = [
     "monai>=1.2.0",
 ]
 
-gui = [
-    "gradio>=5.1,<6",
-    "gradio-improvedfileexplorer>=1.0.0",
-    "fastapi>=0.109.0",
-    "uvicorn[standard]>=0.27.0",
-]
-
 all = [
     "qim3d[deep-learning]",
-    "qim3d[gui]",
 ]
 
 [dependency-groups]
@@ -157,7 +149,6 @@ find = { namespaces = false }
 [tool.coverage.run]
 omit = [
     "qim3d/examples/*",
-    "qim3d/css/*",
     "docs/*",
     "**/__init__.py",
     "config.py",
