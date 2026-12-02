@@ -1,6 +1,6 @@
 """Visualization of volumetric data."""
 
-from . import _layers2d, colormaps
+from . import colormaps
 from ._connected_components import plot_connected_components
 from ._data_exploration import (
     chunks,
@@ -27,7 +27,6 @@ from ._structure_tensor import streamlines, vector_field_3d, vectors
 from .volume_explorer import itk_vtk, volume_explorer
 
 __all__ = [
-    "_layers2d",
     "colormaps",
     "plot_connected_components",
     "chunks",

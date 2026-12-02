@@ -5,88 +5,9 @@ This offers quick interactions, making it ideal for tasks that require efficienc
 
 !!! Example
     ``` title="Command"
-    qim3d gui --data-explorer
+    qim3d viz --method k3d bone_128x128x128.tif
     ```
-    ![CLI Data Explorer](../../assets/screenshots/CLI-data_explorer.gif)
-
-
-## Graphical User Interfaces
-The command line interface allows you to run graphical user interfaces directly from the terminal.
-
-### `qim3d gui`
-!!! quote "Reference"
-    The GUIs available in `qim3d` are built using Gradio:
-    <https://github.com/gradio-app/gradio>
-
-    ```bibtex
-    @article{abid2019gradio,
-    title = {Gradio: Hassle-Free Sharing and Testing of ML Models in the Wild},
-    author = {Abid, Abubakar and Abdalla, Ali and Abid, Ali and Khan, Dawood and Alfozan, Abdulrahman and Zou, James},
-    journal = {arXiv preprint arXiv:1906.02569},
-    year = {2019},
-    }
-    ```
-| Arguments | Description |
-| --------- | ----------- |
-| `--data-explorer` | Starts the Data Explorer |
-| `--iso3d` | Starts the 3D Isosurfaces visualization |
-| `--local-thickness` | Starts the Local thickness tool |
-| `--anotation-tool` | Starts the annotation tool |
-| `--layers` | Starts the tool for segmenting layers |
-| `--volume-generator` | Starts the synthetic volume generator tool |
-| `--host` | Desired host for the server. By default runs on `0.0.0.0`  |
-| `--platform` | Uses the QIM platform API for a unique path and port depending on the username |
-| `--no-browser` | Do not open the GUI in the browser automatically |
-
-
-!!! Example
-
-    Here's an example of how to open the [Data Explorer](../gui/gui.md#qim3d.gui.data_explorer)
-
-    ``` title="Command"
-    qim3d gui --data-explorer
-    ```
-    ``` title="Output"
-    Running on local URL:  http://127.0.0.1:7860
-    ```
-
-    In this case, the GUI will be available at `http://127.0.0.1:7860`
-
-    ![Data explorer GUI](../../assets/screenshots/GUI-data_explorer.png)
-
-
-!!! Example
-
-    Or for the local thickness GUI:
-
-    ``` title="Command"
-    qim3d gui --local-thickness --host 127.0.0.1 --platform
-    ```
-
-    ``` title="Output"
-    {'username': 'fima', 'jupyter_port': '57326', 'gradio_port': '47326'}
-
-
-    ╭────────────────────────╮
-    │ Starting gradio server │
-    ├────────────────────────╯
-    ├ Gradio
-    ├ Using port 47326
-    ╰ Running at 10.52.0.158
-
-    http://127.0.0.1:47326/gui/fima/47326/
-    INFO:     Started server process [1534019]
-    INFO:     Waiting for application startup.
-    INFO:     Application startup complete.
-    INFO:     Uvicorn running on http://127.0.0.1:47326 (Press CTRL+C to quit)
-
-    ```
-
-    In this case, the GUI will be available at `http://127.0.0.1:47326/gui/fima/47326/`
-
-    ![Local thickness GUI](../../assets/screenshots/GUI-local_thickness.png)
-
-
+    ![k3d volume visualizer](../assets/screenshots/viz-k3d.png)
 
 ## Data visualization
 The command line interface also allows you to easily visualize data.
