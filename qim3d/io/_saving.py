@@ -533,7 +533,7 @@ def save(
 #     mesh.export(filename)
 
 
-def save_mesh(filename: str, mesh: hmesh.Manifold) -> None:
+def save_mesh(filename: str | os.PathLike, mesh: hmesh.Manifold) -> None:
     """
     Exports or saves a 3D surface mesh to a file.
 
@@ -565,5 +565,6 @@ def save_mesh(filename: str, mesh: hmesh.Manifold) -> None:
         ```
 
     """
-    # Export the mesh to the specified filename
+    # PyGEL encodes the filename as text, so a pathlib.Path has to be a string first.
+    filename = stringify_path(filename)
     hmesh.save(filename, mesh)

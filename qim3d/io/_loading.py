@@ -988,7 +988,7 @@ def load(
     return data
 
 
-def load_mesh(filename: str) -> hmesh.Manifold:
+def load_mesh(filename: str | os.PathLike) -> hmesh.Manifold:
     """
     Imports or loads a 3D surface mesh from a file.
 
@@ -1022,6 +1022,8 @@ def load_mesh(filename: str) -> hmesh.Manifold:
         print(len(mesh.vertices()))
         ```
     """
+    # PyGEL encodes the filename as text, so a pathlib.Path has to be a string first.
+    filename = stringify_path(filename)
     mesh = hmesh.load(filename)
 
     return mesh
