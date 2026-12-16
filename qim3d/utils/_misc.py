@@ -1,108 +1,12 @@
 """Provides a collection of internal utility functions."""
 
 import difflib
-import getpass
-import hashlib
 import os
-import socket
 
 import numpy as np
-import outputformat as ouf
-import requests
 from scipy.ndimage import zoom
 
 import qim3d
-
-
-def get_local_ip() -> str:
-    """
-    Retrieves the local IP address of the current machine.
-
-    The function uses a socket to determine the local IP address.
-    Then, it tries to connect to the IP address "192.255.255.255"
-
-    If the connection attempt is successful, the local IP address is retrieved
-    and returned. However, if an exception occurs, which could happen if the
-    network is not available, the function falls back to returning
-    the loopback address "127.0.0.1".
-
-    Returns
-        str: The local IP address.
-
-    Example usage:
-        ip_address = get_local_ip()
-
-    """
-
-    _socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        # doesn't even have to be reachable
-        _socket.connect(("192.255.255.255", 1))
-        ip_address = _socket.getsockname()[0]
-    except OSError:
-        ip_address = "127.0.0.1"
-    finally:
-        _socket.close()
-    return ip_address
-
-
-def port_from_str(s: str) -> int:
-    """
-    Generates a port number from a given string.
-
-    The function uses the SHA-1 hash algorithm generate a hash value from the input string `s`.
-    This hash value is then converted to an integer using base 16 (hexadecimal) representation.
-
-    To obtain the port number, the integer hash value is modulo divided by 10,000 (`10**4`).
-    This ensures that the generated port number
-    falls within the range of valid port numbers (0-65535).
-
-    Args:
-        s (str): The input string to generate the port number from.
-
-    Returns:
-        int: The generated port number.
-
-    Example usage:
-        port = port_from_str("my_specific_app_name")
-
-    """
-    return int(hashlib.sha1(s.encode("utf-8")).hexdigest(), 16) % (10**4)
-
-
-def gradio_header(title: str, port: int) -> None:
-    """
-    Display the header for a Gradio server.
-
-    Displays a formatted header containing the provided title,
-    the port number being used, and the IP address where the server is running.
-
-    Args:
-        title (str): The title to be displayed.
-        port (int): The port number used by the server.
-
-    Returns:
-        None
-
-
-    Example:
-        >>> gradio_header("My gradio app", 4242)
-        ╭────────────────────────╮
-        │ Starting gradio server │
-        ├────────────────────────╯
-        ├ My gradio app
-        ├ Using port 4242
-        ╰ Running at 10.52.0.211
-
-    """
-
-    ouf.br(2)
-    details = [
-        f"{ouf.c(title, color='rainbow', cmap='cool', bold=True, return_str=True)}",
-        f"Using port {port}",
-        f"Running at {get_local_ip()}",
-    ]
-    ouf.showlist(details, style="box", title="Starting gradio server")
 
 
 def sizeof(num: float, suffix: str = "B") -> str:
@@ -180,34 +84,6 @@ def stringify_path(path: os.PathLike) -> str:
     if isinstance(path, os.PathLike):
         path = path.__fspath__()
     return path
-
-
-def get_port_dict() -> dict:
-    # Gets user and port
-    username = getpass.getuser()
-    url = f"https://platform.qim.dk/qim-api/get-port/{username}"
-
-    response = requests.get(url, timeout=10)
-    # Check if the request was successful (status code 200)
-    if response.status_code == 200:
-        # Parse the JSON response into a Python dictionary
-        port_dict = response.json()
-    else:
-        # Print an error message if the request was not successful
-        raise (f"Error: {response.status_code}")
-
-    return port_dict
-
-
-def get_css() -> str:
-    current_directory = os.path.dirname(os.path.abspath(__file__))
-    parent_directory = os.path.abspath(os.path.join(current_directory, os.pardir))
-    css_path = os.path.join(parent_directory, "css", "gradio.css")
-
-    with open(css_path) as file:
-        css_content = file.read()
-
-    return css_content
 
 
 def downscale_img(img: np.ndarray, max_voxels: int = 512**3) -> np.ndarray:

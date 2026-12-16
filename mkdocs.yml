@@ -16,10 +16,9 @@ nav:
   - User Guide:
     - Overview: index.md
     - 1. Installation: user_guide/installation.md
-    - 2. Graphical User Interface: user_guide/gui.md
-    - 3. Command Line Interface: user_guide/cli.md
-    - 4. Collaboration: user_guide/collaboration.md
-    - 5. Support: user_guide/support.md
+    - 2. Command Line Interface: user_guide/cli.md
+    - 3. Collaboration: user_guide/collaboration.md
+    - 4. Support: user_guide/support.md
   - Examples:
     - 1. Data handling: examples/data_handling.md
     - 2. Visualization: examples/visualization.md
