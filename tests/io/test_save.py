@@ -4,6 +4,7 @@ import re
 import tempfile
 
 import numpy as np
+import pydicom
 import pytest
 
 import qim3d
@@ -386,3 +387,61 @@ def calculate_image_hash(image):
     image_bytes = image.tobytes()
     hash_object = hashlib.md5(image_bytes)
     return hash_object.hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("dtype", "saved_dtype"),
+    [
+        ("uint8", "uint8"),
+        ("int8", "int8"),
+        ("uint16", "uint16"),
+        ("int16", "int16"),
+        ("uint32", "uint32"),
+        ("int32", "int32"),
+        ("uint64", "uint64"),
+        ("int64", "int64"),
+        ("float32", "float32"),
+        ("float64", "float64"),
+        ("bool", "uint8"),
+        ("float16", "float32"),
+        (">i2", "int16"),
+        (">f4", "float32"),
+    ],
+)
+def test_dicom_keeps_values_and_dtype(tmp_path, dtype, saved_dtype):
+    if np.dtype(dtype).kind == "f":
+        volume = np.linspace(-1.5, 2.5, 45)
+    elif np.dtype(dtype).kind == "b":
+        volume = np.arange(45) % 2
+    else:
+        info = np.iinfo(dtype)
+        volume = np.array([info.min, info.max, *range(43)], dtype=dtype)
+    # An odd number of values, so that 8-bit data has to be padded
+    volume = volume.astype(dtype).reshape(3, 3, 5)
+    path = tmp_path / "volume.dcm"
+
+    qim3d.io.save(path, volume)
+    loaded = qim3d.io.load(path)
+
+    assert loaded.dtype == np.dtype(saved_dtype)
+    np.testing.assert_array_equal(loaded, volume)
+
+
+def test_dicom_metadata_is_not_example_data(tmp_path):
+    volume = np.zeros((2, 3, 4), dtype="uint8")
+    for name in ("a.dcm", "b.dcm"):
+        qim3d.io.save(tmp_path / name, volume)
+    a, b = (pydicom.dcmread(tmp_path / name) for name in ("a.dcm", "b.dcm"))
+
+    assert a.PatientName == ""
+    assert a.PatientID == ""
+    assert a.SOPInstanceUID == a.file_meta.MediaStorageSOPInstanceUID
+    for keyword in ("SOPInstanceUID", "StudyInstanceUID", "SeriesInstanceUID"):
+        assert a[keyword].value != b[keyword].value
+
+
+def test_dicom_unsupported_dtype(tmp_path):
+    path = tmp_path / "volume.dcm"
+    with pytest.raises(ValueError, match="complex64"):
+        qim3d.io.save(path, np.zeros((2, 3, 4), dtype="complex64"))
+    assert not path.exists()
