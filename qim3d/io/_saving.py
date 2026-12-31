@@ -219,32 +219,50 @@ class DataSaver:
         """
         Save data to a DICOM file to the given path.
 
+        Integer and floating point data are stored with their own data type. Booleans are
+        stored as uint8 and float16 as float32, since DICOM has no matching type.
+
         Args:
             path (str): The path to save file to
             data (numpy.ndarray): The data to be saved
 
+        Raises:
+            ValueError: If the data type cannot be stored in a DICOM file.
+
         """
         import pydicom
+
+        # Convert to a little-endian type that DICOM can represent
+        dtype = data.dtype.newbyteorder("<")
+        if dtype == np.bool_:
+            dtype = np.dtype("<u1")
+        elif dtype == np.dtype("<f2"):
+            dtype = np.dtype("<f4")
+        elif dtype.kind not in "iu" and dtype not in (np.dtype("<f4"), np.dtype("<f8")):
+            raise ValueError(f"Data type '{data.dtype}' cannot be saved as DICOM")
+        bits = dtype.itemsize * 8
 
         # based on https://pydicom.github.io/pydicom/stable/auto_examples/input_output/plot_write_dicom.html
 
         # Populate required values for file meta information
         file_meta = FileMetaDataset()
         file_meta.MediaStorageSOPClassUID = UID("1.2.840.10008.5.1.4.1.1.2")
-        file_meta.MediaStorageSOPInstanceUID = UID("1.2.3")
-        file_meta.ImplementationClassUID = UID("1.2.3.4")
+        file_meta.MediaStorageSOPInstanceUID = pydicom.uid.generate_uid()
+        file_meta.ImplementationClassUID = pydicom.uid.PYDICOM_IMPLEMENTATION_UID
 
         # Create the FileDataset instance (initially no data elements, but file_meta
         # supplied)
         ds = FileDataset(path, {}, file_meta=file_meta, preamble=b"\0" * 128)
 
-        ds.PatientName = "Test^Firstname"
-        ds.PatientID = "123456"
-        ds.StudyInstanceUID = "1.2.3.4.5"
+        ds.SOPClassUID = file_meta.MediaStorageSOPClassUID
+        ds.SOPInstanceUID = file_meta.MediaStorageSOPInstanceUID
+        ds.StudyInstanceUID = pydicom.uid.generate_uid()
+        ds.SeriesInstanceUID = pydicom.uid.generate_uid()
+        # The patient is unknown, so these are left empty
+        ds.PatientName = ""
+        ds.PatientID = ""
         ds.SamplesPerPixel = 1
-        ds.PixelRepresentation = 0
-        ds.BitsStored = 16
-        ds.BitsAllocated = 16
+        ds.BitsAllocated = bits
         ds.PhotometricInterpretation = "MONOCHROME2"
         ds.Rows = data.shape[1]
         ds.Columns = data.shape[2]
@@ -261,12 +279,20 @@ class DataSaver:
         # Needs to be here because of bug in pydicom
         ds.file_meta.TransferSyntaxUID = pydicom.uid.ImplicitVRLittleEndian
 
-        # Reshape the data into a 1D array and convert to uint16
-        data_1d = data.ravel().astype(np.uint16)
         # Convert the data to bytes
-        data_bytes = data_1d.tobytes()
+        data_bytes = data.astype(dtype, copy=False).tobytes()
         # Add the data to the DICOM file
-        ds.PixelData = data_bytes
+        if dtype == np.dtype("<f4"):
+            ds.FloatPixelData = data_bytes
+        elif dtype == np.dtype("<f8"):
+            ds.DoubleFloatPixelData = data_bytes
+        else:
+            # These elements only apply to integer data
+            ds.BitsStored = bits
+            ds.HighBit = bits - 1
+            ds.PixelRepresentation = int(dtype.kind == "i")
+            # DICOM values must have an even length
+            ds.PixelData = data_bytes + b"\0" * (len(data_bytes) % 2)
 
         ds.save_as(path)
 
